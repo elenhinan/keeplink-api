@@ -5,15 +5,15 @@
 # List of Keeplink switches to scrape
 KEEPLINK_SWITCHES = [
     {
-        'name': 'sw-cellar',
-        'ip': '10.0.1.10',
+        'name': 'sw-upstairs',
+        'ip': '10.0.1.11',
         'username': 'admin',
         'password': 'admin',
         'uplink_ports': ['9'] # Ignore MAC addresses seen on these ports
     },
     {
-        'name': 'sw-office',
-        'ip': '10.0.1.11',
+        'name': 'sw-downstairs',
+        'ip': '10.0.1.12',
         'username': 'admin',
         'password': 'admin',
         'uplink_ports': ['9'] # Ignore MAC addresses seen on these ports
@@ -23,16 +23,16 @@ KEEPLINK_SWITCHES = [
 # List of OpenWrt Access Points to scrape
 OPENWRT_APS = [
     {
-        'name': 'ap-groundfloor',
+        'name': 'ap-oppe',
         'ip': '10.0.1.30',
         'username': 'ipam_scraper',
-        'password': 'scraper123'
+        'password': 'scraperpwd'
     },
     {
-        'name': 'ap-firstfloor',
-        'ip': '10.0.1.30',
+        'name': 'ap-nede',
+        'ip': '10.0.1.31',
         'username': 'ipam_scraper',
-        'password': 'scraper123'
+        'password': 'scraperpwd'
     }
 ]
 

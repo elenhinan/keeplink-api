@@ -41,7 +41,6 @@ def main():
     # 1. Scrape Phase
     logging.info("--- Starting Scraping Phase (Switches) ---")
     for sw_conf in KEEPLINK_SWITCHES:
-        break
         ip = sw_conf['ip']
         name = sw_conf.get('name', ip)
         
