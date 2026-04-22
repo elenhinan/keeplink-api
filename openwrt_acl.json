@@ -1,0 +1,10 @@
+{
+  "scraper_role": {
+    "read": {
+      "ubus": {
+        "network.wireless": ["status"],
+        "hostapd.*": ["get_clients"]
+      }
+    }
+  }
+}

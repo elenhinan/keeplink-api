@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  switch-scraper:
+    build: .
+    container_name: switch-scraper
+    restart: unless-stopped
+    environment:
+      # Standard cron syntax: MIN HOUR DOM MON DOW
+      # "*/15 * * * *" runs every 15 minutes.
+      - CRON_INTERVAL=*/15 * * * *
+    volumes:
+      # Mount the configuration file directly into the container
+      # Make sure config.py is in the same directory as docker-compose.yml
+      - ./config.py:/app/config.py:ro
