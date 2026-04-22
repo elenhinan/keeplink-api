@@ -12,7 +12,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy scripts and entrypoint
-COPY main.py switch_scraper.py phpipam_updater.py entrypoint.sh ./
+COPY main.py switch_scraper.py openwrt_scraper.py phpipam_updater.py entrypoint.sh ./
 
 # Ensure entrypoint is executable
 RUN chmod +x entrypoint.sh
