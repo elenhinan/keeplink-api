@@ -37,6 +37,9 @@ def main():
         if data:
             all_device_data.append(data)
             
+    from analyzer import analyze_network
+    analyze_network(all_device_data)
+            
     # 2. Update Phase
     exit() # Temporary exit for testing
     logging.info("--- Starting IPAM Update Phase ---")

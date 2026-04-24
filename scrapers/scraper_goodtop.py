@@ -112,8 +112,59 @@ class GoodtopScraper(BaseScraper):
         return port_data
 
     def scrape_vlan_table(self):
-        # Placeholder for VLAN status if needed in the future
-        return {}
+        vlan_data = {}
+        try:
+            import time
+            timestamp = int(time.time() * 1000)
+            vlan_url = f"{self.base_url}/cgi/get.cgi?cmd=vlan_conf&dummy={timestamp}"
+            resp = self.session.get(vlan_url, timeout=10).json()
+            
+            vlans = resp.get('data', {}).get('vlans', [])
+            for vlan in vlans:
+                vlan_id = str(vlan.get('val', ''))
+                vlan_name = vlan.get('name', '')
+                if not vlan_id:
+                    continue
+                
+                vlan_info = {
+                    'name': vlan_name,
+                    'members': [],
+                    'tagged': [],
+                    'untagged': [],
+                    'pvid': []
+                }
+                
+                # Fetch port details for this specific VLAN
+                timestamp = int(time.time() * 1000)
+                detail_url = f"{self.base_url}/cgi/get.cgi?cmd=vlan_conf&vlan={vlan_id}&dummy={timestamp}"
+                detail_resp = self.session.get(detail_url, timeout=10).json()
+                ports = detail_resp.get('data', {}).get('ports', [])
+                
+                for i, port in enumerate(ports):
+                    port_num = f"TE{i+1}"
+                    membership = port.get('membership', 0)
+                    is_pvid = port.get('pvid', False)
+                    
+                    if membership == 1: # Untagged
+                        vlan_info['members'].append(port_num)
+                        vlan_info['untagged'].append(port_num)
+                    elif membership == 2: # Tagged
+                        vlan_info['members'].append(port_num)
+                        vlan_info['tagged'].append(port_num)
+                    elif membership == 3: # Hybrid or Both (Often seen as default/all member)
+                        vlan_info['members'].append(port_num)
+                        vlan_info['untagged'].append(port_num) # Assume untagged for membership 3 unless specified
+                        
+                    if is_pvid:
+                        vlan_info['pvid'].append(port_num)
+                        
+                vlan_data[vlan_id] = vlan_info
+                    
+            logging.info(f"[{self.ip}] Scraped {len(vlan_data)} VLAN configurations.")
+        except Exception as e:
+            logging.error(f"[{self.ip}] Error scraping VLAN table: {e}")
+            
+        return vlan_data
 
     def scrape_mac_table(self):
         mac_data = []
@@ -125,6 +176,8 @@ class GoodtopScraper(BaseScraper):
             
             for entry in mac_list:
                 port = str(entry.get('port', ''))
+                if "lblCpuPort" in port:
+                    port = "CPU"
                 mac = entry.get('macAddr', '')
                 vlan = str(entry.get('vlan', ''))
                 

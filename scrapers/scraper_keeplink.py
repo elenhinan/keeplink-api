@@ -64,10 +64,26 @@ class KeeplinkScraper(BaseScraper):
         return port_data
 
     def scrape_vlan_table(self):
-        """Scrapes the VLAN configuration from /vlan.cgi?page=static."""
+        """Scrapes the VLAN configuration from /vlan.cgi?page=static and PVIDs from /vlan.cgi?page=port_based."""
         vlan_url = f'{self.base_url}/vlan.cgi?page=static'
+        pvid_url = f'{self.base_url}/vlan.cgi?page=port_based'
         vlan_data = {}
+        
+        def parse_ports(port_str):
+            if port_str == '-' or not port_str: return []
+            ports = []
+            for part in port_str.split(','):
+                part = part.strip()
+                if not part: continue
+                if '-' in part:
+                    start, end = map(int, part.split('-'))
+                    ports.extend([str(p) for p in range(start, end + 1)])
+                else:
+                    ports.append(part)
+            return ports
+
         try:
+            # 1. Fetch static VLAN definitions
             response = self.session.get(vlan_url, verify=False, timeout=10)
             response.raise_for_status()
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -88,10 +104,59 @@ class KeeplinkScraper(BaseScraper):
                         if vlan_link:
                             vlan_id = vlan_link.text.strip()
                             vlan_name = cols[1].text.strip()
-                            vlan_data[vlan_id] = {'name': vlan_name}
-                logging.info(f"[{self.ip}] Scraped {len(vlan_data)} VLAN configurations.")
+                            members_str = cols[2].text.strip()
+                            tagged_str = cols[3].text.strip()
+                            untagged_str = cols[4].text.strip()
+                            
+                            vlan_data[vlan_id] = {
+                                'name': vlan_name,
+                                'members': parse_ports(members_str),
+                                'tagged': parse_ports(tagged_str),
+                                'untagged': parse_ports(untagged_str),
+                                'pvid': []
+                            }
             else:
                 logging.warning(f"[{self.ip}] VLAN static table not found.")
+
+            # 2. Fetch PVIDs for each port
+            response_pvid = self.session.get(pvid_url, verify=False, timeout=10)
+            response_pvid.raise_for_status()
+            soup_pvid = BeautifulSoup(response_pvid.text, 'html.parser')
+            
+            pvid_table = None
+            for table in soup_pvid.find_all('table'):
+                headers = [th.text.strip() for th in table.find_all('th')]
+                if 'PVID' in headers:
+                    # Find the table that actually lists Port 1, Port 2... (skipping the edit form)
+                    for row in table.find_all('tr')[1:]:
+                        cols = row.find_all('td')
+                        if len(cols) >= 2 and cols[0].text.strip() == 'Port 1':
+                            pvid_table = table
+                            break
+                if pvid_table:
+                    break
+
+            if pvid_table:
+                for row in pvid_table.find_all('tr')[1:]:
+                    cols = row.find_all('td')
+                    if len(cols) >= 2:
+                        port_str = cols[0].text.strip().replace('Port ', '')
+                        pvid = cols[1].text.strip()
+                        
+                        if port_str.isdigit() and pvid.isdigit():
+                            if pvid in vlan_data:
+                                vlan_data[pvid]['pvid'].append(port_str)
+                            else:
+                                # Create a placeholder if a PVID points to an undefined VLAN
+                                vlan_data[pvid] = {
+                                    'name': f'VLAN {pvid}',
+                                    'members': [],
+                                    'tagged': [],
+                                    'untagged': [],
+                                    'pvid': [port_str]
+                                }
+
+            logging.info(f"[{self.ip}] Scraped {len(vlan_data)} VLAN configurations with PVIDs.")
         except Exception as e:
             logging.error(f"[{self.ip}] Error scraping VLAN table: {e}")
         return vlan_data
