@@ -3,18 +3,15 @@ from bs4 import BeautifulSoup
 import urllib3
 import logging
 import hashlib
+from .base import BaseScraper
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-class SwitchScraper:
+class KeeplinkScraper(BaseScraper):
+    typename = "keeplink"
+
     def __init__(self, ip, username, password, name=None, uplink_ports=None):
-        self.ip = ip
-        self.name = name or ip
-        self.base_url = f'http://{self.ip}'
-        self.username = username
-        self.password = password
-        self.session = requests.Session()
-        self.uplink_ports = uplink_ports or []
+        super().__init__(ip, username, password, name, uplink_ports)
 
     def login(self):
         """
@@ -149,8 +146,9 @@ class SwitchScraper:
             return None
             
         return {
-            'switch_name': self.name,
-            'switch_ip': self.ip,
+            'device_name': self.name,
+            'device_ip': self.ip,
+            'device_type': 'switch',
             'port_data': self.scrape_port_status(),
             'vlan_data': self.scrape_vlan_table(),
             'mac_data': self.scrape_mac_table()

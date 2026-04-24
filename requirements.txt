@@ -3,3 +3,4 @@ beautifulsoup4
 phpypam
 openwrt-ubus-rpc
 paramiko
+pycryptodome

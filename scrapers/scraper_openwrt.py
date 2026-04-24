@@ -2,17 +2,15 @@ import requests
 import urllib3
 import logging
 from openwrt.ubus import Ubus
+from .base import BaseScraper
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-class OpenWrtScraper:
-    def __init__(self, ip, username, password, name=None):
-        self.ip = ip
-        self.name = name or ip
-        self.base_url = f'http://{self.ip}'
-        self.username = username
-        self.password = password
-        self.session = requests.Session()
+class OpenWrtScraper(BaseScraper):
+    typename = "openwrt"
+
+    def __init__(self, ip, username, password, name=None, uplink_ports=None):
+        super().__init__(ip, username, password, name, uplink_ports)
         
         # Initialize the openwrt-ubus-rpc library
         self.ubus = Ubus(
@@ -39,6 +37,12 @@ class OpenWrtScraper:
                     return False
                     
             logging.error(f"[{self.ip}] Failed to authenticate with OpenWrt.")
+            return False
+        except TypeError as e:
+            if "NoneType" in str(e):
+                logging.error(f"[{self.ip}] Connection to OpenWrt UBUS failed (router unreachable or ubus not available).")
+            else:
+                logging.error(f"[{self.ip}] TypeError during OpenWrt login: {e}")
             return False
         except Exception as e:
             logging.error(f"[{self.ip}] Error during OpenWrt login: {e}")
@@ -104,7 +108,10 @@ class OpenWrtScraper:
             return None
             
         return {
-            'ap_name': self.name,
-            'ap_ip': self.ip,
+            'device_name': self.name,
+            'device_ip': self.ip,
+            'device_type': 'ap',
+            'port_data': {},
+            'vlan_data': {},
             'mac_data': self.scrape_clients()
         }

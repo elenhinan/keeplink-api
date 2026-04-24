@@ -2,13 +2,22 @@
 # CONFIGURATION
 # ==========================================
 
-# List of Keeplink switches to scrape
-KEEPLINK_SWITCHES = [
+# List of devices to scrape
+DEVICES = [
+    {
+        'name': 'sw-goodtop',
+        'ip': '10.0.1.10',
+        'username': 'admin',
+        'password': 'admin',
+        'type': 'goodtop',
+        'uplink_ports': []
+    },
     {
         'name': 'sw-upstairs',
         'ip': '10.0.1.11',
         'username': 'admin',
         'password': 'admin',
+        'type': 'keeplink',
         'uplink_ports': ['9'] # Ignore MAC addresses seen on these ports
     },
     {
@@ -16,23 +25,22 @@ KEEPLINK_SWITCHES = [
         'ip': '10.0.1.12',
         'username': 'admin',
         'password': 'admin',
+        'type': 'keeplink',
         'uplink_ports': ['9'] # Ignore MAC addresses seen on these ports
-    }
-]
-
-# List of OpenWrt Access Points to scrape
-OPENWRT_APS = [
+    },
     {
         'name': 'ap-oppe',
         'ip': '10.0.1.30',
         'username': 'ipam_scraper',
-        'password': 'scraperpwd'
+        'password': 'scraperpwd',
+        'type': 'openwrt'
     },
     {
         'name': 'ap-nede',
         'ip': '10.0.1.31',
         'username': 'ipam_scraper',
-        'password': 'scraperpwd'
+        'password': 'scraperpwd',
+        'type': 'openwrt'
     }
 ]
 
