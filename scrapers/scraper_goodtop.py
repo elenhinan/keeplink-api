@@ -176,13 +176,10 @@ class GoodtopScraper(BaseScraper):
             
             for entry in mac_list:
                 port = str(entry.get('port', ''))
-                if "lblCpuPort" in port:
+                if "CpuPort" in port:
                     port = "CPU"
                 mac = entry.get('macAddr', '')
                 vlan = str(entry.get('vlan', ''))
-                
-                if port in self.uplink_ports:
-                    continue
                     
                 mac_data.append({
                     'port': port,

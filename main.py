@@ -37,15 +37,15 @@ def main():
         if data:
             all_device_data.append(data)
             
-    from analyzer import analyze_network
-    analyze_network(all_device_data)
+    from analyzer import filter_and_analyze_network
+    edge_device_data = filter_and_analyze_network(all_device_data)
             
     # 2. Update Phase
     exit() # Temporary exit for testing
     logging.info("--- Starting IPAM Update Phase ---")
-    if all_device_data:
+    if edge_device_data:
         updater = PhpIpamUpdater(**PHPIPAM_CONFIG)
-        updater.update_from_device_data(all_device_data)
+        updater.update_from_device_data(edge_device_data)
         logging.info("Finished updating phpIPAM.")
     else:
         logging.warning("No data was scraped from any device.")

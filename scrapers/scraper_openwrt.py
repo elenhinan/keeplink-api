@@ -63,39 +63,25 @@ class OpenWrtScraper(BaseScraper):
                         ssid = iface.get('config', {}).get('ssid')
                         if ifname and ssid:
                             ifaces[ifname] = ssid
-                            
+      
             # Get clients from hostapd
             hostapd_objs = self.ubus.api_call("list", "hostapd.*")
-            
-            if isinstance(hostapd_objs, list):
-                # sometimes result is a list of strings, sometimes list of [string, dict]
-                for obj in hostapd_objs:
-                    obj_name = obj if isinstance(obj, str) else obj[0]
-                    if obj_name.startswith("hostapd."):
-                        ifname = obj_name.split(".")[1]
-                        ssid = ifaces.get(ifname, 'Unknown')
-                        
-                        clients = self.ubus.api_call("call", obj_name, "get_clients")
-                        if clients and 'clients' in clients:
-                            for mac, stats in clients['clients'].items():
-                                mac_data.append({
-                                    'mac': mac.upper(),
-                                    'ssid': ssid
-                                })
-            elif isinstance(hostapd_objs, dict):
-                # when returning a dict mapping path to methods
-                for obj_name in hostapd_objs.keys():
-                    if obj_name.startswith("hostapd."):
-                        ifname = obj_name.split(".")[1]
-                        ssid = ifaces.get(ifname, 'Unknown')
-                        
-                        clients = self.ubus.api_call("call", obj_name, "get_clients")
-                        if clients and 'clients' in clients:
-                            for mac, stats in clients['clients'].items():
-                                mac_data.append({
-                                    'mac': mac.upper(),
-                                    'ssid': ssid
-                                })
+
+            # when returning a dict mapping path to methods
+            for obj_name in hostapd_objs.keys():
+                if obj_name.startswith("hostapd."):
+                    ifname = obj_name.split("hostapd.")[1]
+                    ssid = ifaces.get(ifname, 'Unknown')
+                    
+                    clients = self.ubus.api_call("call", obj_name, "get_clients")
+
+                    if clients and 'clients' in clients:
+                        for mac, stats in clients['clients'].items():
+                            mac_data.append({
+                                'mac': mac.upper(),
+                                'ssid': ssid,
+                                'iface': ifname
+                            })
         except Exception as e:
             logging.error(f"[{self.ip}] Error scraping via UBUS: {e}")
             

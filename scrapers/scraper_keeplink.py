@@ -183,9 +183,6 @@ class KeeplinkScraper(BaseScraper):
                         mac = cols[1].text.strip()
                         vlan = cols[2].text.strip()
                         port = cols[4].text.strip()
-                        
-                        if port in self.uplink_ports:
-                            continue
                             
                         mac_data.append({
                             'port': port,
